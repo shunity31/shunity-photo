@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF6EF">
+<title>SHUNITY | 2026 크리스마스 포토 오너먼트 사진 접수</title>
+<meta name="description" content="슈니티 2026 크리스마스 포토 오너먼트 사진·문구 접수 페이지입니다. 주문번호와 아이 사진, 각인 문구를 준비해 주세요.">
+<meta property="og:title" content="SHUNITY | 2026 크리스마스 포토 오너먼트 사진 접수">
+<meta property="og:description" content="주문번호와 아이 사진, 각인 문구를 준비해 접수해 주세요.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B3B2B'/%3E%3Ctext x='32' y='43' font-family='Helvetica,Arial,sans-serif' font-size='34' font-weight='700' fill='%23FAF6EF' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --cream:#FAF6EF;
+    --cream-deep:#F2EADF;
+    --green:#1B3B2B;
+    --green-soft:#2C5741;
+    --line:#E4DACA;
+    --ink:#22302A;
+    --muted:#6B776F;
+    --kakao:#FEE500;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% 0%, #FFFDF9 0%, var(--cream) 55%, var(--cream-deep) 100%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Roboto,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding:0 20px calc(40px + env(safe-area-inset-bottom));
+    min-height:100vh;
+  }
+  .wrap{max-width:480px;margin:0 auto;}
+
+  header{padding:44px 0 26px;text-align:center;}
+  .wordmark{
+    display:inline-block;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.42em;
+    text-indent:.42em;
+    color:var(--green);
+    padding-bottom:14px;
+  }
+  .wordmark::after{
+    content:"";
+    display:block;
+    width:34px;height:2px;
+    margin:12px auto 0;
+    background:var(--green);
+    opacity:.25;
+    border-radius:2px;
+  }
+  h1{
+    margin:0;
+    font-size:21px;
+    line-height:1.45;
+    font-weight:700;
+    letter-spacing:-.02em;
+    color:var(--green);
+  }
+  h1 .year{display:block;font-size:12px;letter-spacing:.18em;font-weight:600;color:var(--muted);margin-bottom:8px;}
+  .lead{
+    margin:12px auto 0;
+    max-width:300px;
+    font-size:14px;
+    color:var(--muted);
+    word-break:keep-all;
+  }
+
+  .card{
+    background:#FFFFFF;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:24px 20px;
+    box-shadow:0 10px 30px rgba(27,59,43,.06);
+  }
+
+  .cta{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    min-height:62px;
+    padding:16px 18px;
+    border:0;
+    border-radius:16px;
+    background:var(--green);
+    color:var(--cream);
+    font-family:inherit;
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    text-decoration:none;
+    box-shadow:0 8px 18px rgba(27,59,43,.22);
+    transition:transform .12s ease, background .12s ease;
+  }
+  .cta:active{transform:scale(.985);background:var(--green-soft);}
+  .cta .emoji{font-size:20px;line-height:1;}
+
+  .cta-note{
+    margin:12px 0 0;
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  .divider{
+    display:flex;align-items:center;gap:12px;
+    margin:22px 0 18px;
+    font-size:12px;
+    color:#A7AFA8;
+  }
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  .cta-sub{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    min-height:54px;
+    padding:14px 16px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:#FFFDF6;
+    color:var(--green);
+    font-size:14.5px;
+    font-weight:600;
+    text-decoration:none;
+  }
+  .cta-sub:active{background:#FFF7D9;}
+
+  .steps{margin:26px 0 0;padding:0;list-style:none;counter-reset:s;}
+  .steps li{
+    position:relative;
+    padding:0 0 0 34px;
+    margin-bottom:14px;
+    font-size:13.5px;
+    color:#3C4A42;
+    word-break:keep-all;
+  }
+  .steps li:last-child{margin-bottom:0;}
+  .steps li::before{
+    counter-increment:s;
+    content:counter(s);
+    position:absolute;left:0;top:0;
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--green);
+    color:var(--cream);
+    font-size:11.5px;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .steps b{color:var(--green);font-weight:700;}
+
+  .tip{
+    margin-top:26px;
+    padding:16px 18px;
+    border-radius:14px;
+    background:rgba(27,59,43,.045);
+    border:1px dashed #C9D3CA;
+    font-size:12.5px;
+    color:#4A574E;
+    word-break:keep-all;
+  }
+  .tip strong{display:block;margin-bottom:6px;font-size:12.5px;color:var(--green);}
+
+  footer{
+    margin-top:32px;
+    text-align:center;
+    font-size:11.5px;
+    color:#9AA39C;
+    letter-spacing:.02em;
+    line-height:1.9;
+  }
+  footer .brand{color:var(--green);font-weight:700;letter-spacing:.18em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="wordmark">SHUNITY</div>
+    <h1>
+      <span class="year">2026 CHRISTMAS</span>
+      크리스마스 포토 오너먼트<br>사진 접수
+    </h1>
+    <p class="lead">주문번호와 아이 사진, 뒷면에 새길 문구를 준비해 주세요.</p>
+  </header>
+
+  <main class="card">
+    <a class="cta" href="https://script.google.com/macros/s/AKfycbzCXpwFKkFc5aW7K_BnaBMmbp8Oxt--CYDalIzZ4VPMOvno-aFeOcoybDI18wqO8oM_/exec">
+      <span class="emoji">📸</span>
+      <span>사진·문구 접수하기</span>
+    </a>
+    <p class="cta-note">버튼을 누르면 접수 페이지가 열립니다.</p>
+
+    <div class="divider">페이지가 안 열릴 때</div>
+
+    <a class="cta-sub" href="http://pf.kakao.com/_sxcAeX">
+      <span>💬</span>
+      <span>카톡 채널 ‘슈니티’로 보내기</span>
+    </a>
+
+    <ol class="steps">
+      <li><b>주문번호</b>를 확인해 주세요. (스마트스토어·인스타 주문번호)</li>
+      <li>오너먼트 <b>1개당 사진 1장 이상</b> — 여러 장도 괜찮아요.</li>
+      <li>뒷면에 새길 <b>이름·문구</b>를 정해 주세요. (예: Si-yoon / Merry Christmas)</li>
+    </ol>
+
+    <div class="tip">
+      <strong>접수 페이지가 열리지 않을 때</strong>
+      휴대폰에 구글 계정이 2개 이상 로그인돼 있으면 오류가 날 수 있어요. 크롬 <b>시크릿 모드</b>로 열거나, 카카오톡 채널 ‘슈니티’로 <b>주문자명·사진·뒷면 문구</b>를 보내주세요.
+    </div>
+  </main>
+
+  <footer>
+    <div class="brand">SHUNITY</div>
+    내 손안의 포토 굿즈, 슈니티<br>
+    상담 카카오톡 채널 @슈니티
+  </footer>
+
+</div>
+</body>
+</html>
