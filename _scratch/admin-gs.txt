@@ -1,0 +1,148 @@
+/**
+ * 임시 운영 스크립트 — 시트 통합(주문·제작품·사진제출이력 → 주문접수) 1회 작업용.
+ * 작업이 끝나면 이 파일은 프로젝트에서 삭제한다.
+ */
+const ADMIN_SS_ID_ = '1y5LBsOWyn2w3Nk4kMOWHFox-j_JhXwloMebl_C2V0uU';
+const ADMIN_HEADERS_ = [
+  '접수일시', '주문번호', '구매처', '주문자명', '연락처', '순번',
+  '앞면디자인', '뒷면디자인', '뒷면문구', '요청사항',
+  '사진링크', '저장파일명', '버전', '제작상태'
+];
+
+/** 통합 전 스프레드시트 전체를 백업 이름으로 복사한다. */
+function adminBackupSheet() {
+  const ss = SpreadsheetApp.openById(ADMIN_SS_ID_);
+  const name = 'SHUNITY_Christmas_2026_주문관리_백업_20261211';
+  const it = DriveApp.getFilesByName(name);
+  if (it.hasNext()) {
+    Logger.log('이미 백업이 있습니다: ' + it.next().getUrl());
+    return;
+  }
+  const copy = ss.copy(name);
+  Logger.log('백업 생성: ' + copy.getUrl());
+}
+
+/** 기존 3탭 데이터를 주문접수 한 탭으로 합친다. (TEST* 행은 옮기지 않는다) */
+function adminBuildUnified() {
+  const ss = SpreadsheetApp.openById(ADMIN_SS_ID_);
+  let sheet = ss.getSheetByName('주문접수');
+  if (!sheet) sheet = ss.insertSheet('주문접수', 0);
+  sheet.clearContents();
+  sheet.getRange(1, 1, 1, ADMIN_HEADERS_.length).setValues([ADMIN_HEADERS_]).setFontWeight('bold');
+  sheet.setFrozenRows(1);
+
+  const orderSheet = ss.getSheetByName('주문');
+  const itemSheet = ss.getSheetByName('제작품');
+  const logSheet = ss.getSheetByName('사진제출이력');
+
+  // 주문 탭: 주문번호 → 구매처·주문자명·연락처
+  const orderMap = {};
+  if (orderSheet) {
+    const ov = orderSheet.getDataRange().getValues();
+    for (let r = 1; r < ov.length; r++) {
+      const key = String(ov[r][0]).trim();
+      if (!key) continue;
+      orderMap[key] = {
+        channel: String(ov[r][1] || '').trim(),
+        name: String(ov[r][2] || '').trim(),
+        phone: String(ov[r][3] || '').trim()
+      };
+    }
+  }
+
+  // 제작품 탭: 주문번호|순번|버전 → 제작상태
+  const statusMap = {};
+  if (itemSheet) {
+    const iv = itemSheet.getDataRange().getValues();
+    for (let r = 1; r < iv.length; r++) {
+      const orderNumber = String(iv[r][1]).trim();
+      if (!orderNumber) continue;
+      const key = [orderNumber, String(iv[r][2]).trim(), String(iv[r][7]).trim()].join('|');
+      statusMap[key] = String(iv[r][9] || '').trim() || '제작대기';
+    }
+  }
+
+  const rows = [];
+  const skipped = [];
+  if (logSheet) {
+    const lv = logSheet.getDataRange().getValues();
+    for (let r = 1; r < lv.length; r++) {
+      const orderNumber = String(lv[r][2]).trim();
+      if (!orderNumber) continue;
+      if (/^TEST/i.test(orderNumber)) { skipped.push(orderNumber); continue; }
+      const seq = String(lv[r][4]).trim();
+      const version = String(lv[r][10]).trim();
+      const order = orderMap[orderNumber] || { channel: '', name: '', phone: '' };
+      const channel = String(lv[r][3] || '').trim() || order.channel;
+      rows.push([
+        String(lv[r][1] || '').trim(),                       // A 접수일시
+        orderNumber,                                          // B 주문번호
+        channel,                                              // C 구매처
+        order.name,                                           // D 주문자명
+        order.phone,                                          // E 연락처
+        seq,                                                  // F 순번
+        String(lv[r][5] || '').trim(),                        // G 앞면디자인
+        String(lv[r][6] || '').trim(),                        // H 뒷면디자인
+        String(lv[r][7] || '').trim(),                        // I 뒷면문구
+        String(lv[r][12] || '').trim(),                       // J 요청사항
+        String(lv[r][8] || '').trim(),                        // K 사진링크
+        String(lv[r][9] || '').trim(),                        // L 저장파일명
+        version,                                              // M 버전
+        statusMap[[orderNumber, seq, version].join('|')] || '제작대기' // N 제작상태
+      ]);
+    }
+  }
+
+  if (rows.length > 0) {
+    sheet.getRange(2, 1, rows.length, ADMIN_HEADERS_.length).setValues(rows);
+  }
+  Logger.log('주문접수 이관 ' + rows.length + '행 (건너뜀: ' + skipped.join(',') + ')');
+  Logger.log(JSON.stringify(rows));
+}
+
+/** 주문접수 탭 내용을 로그로 확인한다. */
+function adminDumpUnified() {
+  const ss = SpreadsheetApp.openById(ADMIN_SS_ID_);
+  const sheet = ss.getSheetByName('주문접수');
+  if (!sheet) { Logger.log('주문접수 탭 없음'); return; }
+  const v = sheet.getDataRange().getValues();
+  Logger.log('행 ' + v.length + ' / 열 ' + (v[0] ? v[0].length : 0));
+  Logger.log(JSON.stringify(v));
+}
+
+/** 주문접수에 정상 이관이 끝난 뒤 기존 3탭을 지운다. */
+function adminDropOldTabs() {
+  const ss = SpreadsheetApp.openById(ADMIN_SS_ID_);
+  const unified = ss.getSheetByName('주문접수');
+  if (!unified) throw new Error('주문접수 탭이 없어 중단합니다.');
+  const rows = unified.getDataRange().getValues();
+  if (rows.length < 2) throw new Error('주문접수에 데이터가 없어 중단합니다.');
+  const removed = [];
+  ['사진제출이력', '제작품', '주문'].forEach(function (name) {
+    const sh = ss.getSheetByName(name);
+    if (sh) { ss.deleteSheet(sh); removed.push(name); }
+  });
+  Logger.log('삭제한 탭: ' + removed.join(', ') + ' / 남은 탭: ' + ss.getSheets().map(function (s) { return s.getName(); }).join(', '));
+}
+
+/** 검증용 테스트 행과 테스트 폴더를 지운다. */
+function adminCleanupTest() {
+  const ss = SpreadsheetApp.openById(ADMIN_SS_ID_);
+  const sheet = ss.getSheetByName('주문접수');
+  const removed = [];
+  if (sheet) {
+    const v = sheet.getDataRange().getValues();
+    for (let r = v.length - 1; r >= 1; r--) {
+      if (/^TEST/i.test(String(v[r][1]).trim())) { sheet.deleteRow(r + 1); removed.push(String(v[r][1]).trim()); }
+    }
+  }
+  const root = DriveApp.getFolderById('1dKDfBQDtG9vgKYWB4SjzspfEB-afanNu');
+  const folders = root.getFolders();
+  const trashed = [];
+  while (folders.hasNext()) {
+    const f = folders.next();
+    if (/^TEST/i.test(f.getName())) { trashed.push(f.getName()); f.setTrashed(true); }
+  }
+  Logger.log('삭제 행: ' + removed.join(',') + ' / 휴지통 폴더: ' + trashed.join(','));
+  Logger.log('남은 행 ' + (sheet ? sheet.getDataRange().getValues().length : 0));
+}
